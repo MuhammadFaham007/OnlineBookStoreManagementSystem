@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PageTurn — Bookstore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&family=New+York:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bookstore.css">
+<script src="auth.js"></script>
+<script>
+  ensureLoggedIn();
+</script>
+</head>
+<body>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <span class="status-time" id="statusTime">9:41</span>
+  <div class="status-icons">
+    <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div class="nav-logo" onclick="showView('home')">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H7V9h10v2zm0-4H7V5h10v2z"/></svg>
+      </div>
+      Page<span>Turn</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchNavTab(this,'home')">Store</button>
+      <button class="nav-tab" onclick="switchNavTab(this,'browse')">Browse</button>
+      <button class="nav-tab" onclick="switchNavTab(this,'cart')">Cart</button>
+      <button class="nav-tab" onclick="switchNavTab(this,'admin')">Admin</button>
+    </div>
+    <div class="nav-actions">
+      <span class="user-greeting" id="userGreeting">Hi, User</span>
+      <button class="nav-btn" onclick="showView('cart')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="badge" id="cartBadge" style="display:none">0</span>
+      </button>
+      <button class="nav-btn" onclick="showView('admin')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main-content">
+
+  <!-- ═══ HOME VIEW ═══ -->
+  <div id="view-home" class="view active">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-inner">
+        <div>
+          <div class="hero-label">✦ Summer Reading Collection</div>
+          <h1 class="hero-title">Find Your Next<br><em>Great Read</em></h1>
+          <p class="hero-sub">Thousands of books across every genre. From bestsellers to rare finds — your next adventure starts here.</p>
+          <div class="hero-cta">
+            <button class="btn-primary" onclick="showView('browse')">Browse Books</button>
+            <button class="btn-secondary" onclick="showView('browse')">View Deals ↓</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-book-cover" id="heroCover0" style="background:linear-gradient(135deg,#FF6B6B,#FF8E53);transform:rotate(-3deg)" onclick="addToCart(0)"></div>
+          <div class="hero-book-cover" id="heroCover1" style="background:linear-gradient(135deg,#4ECDC4,#44A08D);transform:rotate(2deg) translateY(-12px)" onclick="addToCart(1)"></div>
+          <div class="hero-book-cover" id="heroCover2" style="background:linear-gradient(135deg,#667EEA,#764BA2);transform:rotate(-1deg)" onclick="addToCart(2)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-section">
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input type="text" placeholder="Search by title, author, or genre…" oninput="filterBooks(this.value)">
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Categories</h2>
+      </div>
+      <div class="category-row" id="catRow">
+        <button class="cat-chip active" onclick="filterCat(this,'All')">All</button>
+        <button class="cat-chip" onclick="filterCat(this,'Fiction')">Fiction</button>
+        <button class="cat-chip" onclick="filterCat(this,'Non-Fiction')">Non-Fiction</button>
+        <button class="cat-chip" onclick="filterCat(this,'Science')">Science</button>
+        <button class="cat-chip" onclick="filterCat(this,'Self-Help')">Self-Help</button>
+        <button class="cat-chip" onclick="filterCat(this,'History')">History</button>
+        <button class="cat-chip" onclick="filterCat(this,'Fantasy')">Fantasy</button>
+        <button class="cat-chip" onclick="filterCat(this,'Mystery')">Mystery</button>
+      </div>
+    </div>
+
+    <!-- Featured -->
+    <div class="featured-banner" onclick="addToCart(3)">
+      <div class="featured-book-cover" id="featuredBookCover"></div>
+      <div class="featured-info">
+        <div class="featured-tag">⭐ Editor's Pick</div>
+        <div class="featured-title">The Psychology of Money</div>
+        <div class="featured-author">Morgan Housel</div>
+        <div class="featured-price">₹649 <span style="font-size:14px;opacity:0.5;text-decoration:line-through;margin-left:6px">₹899</span></div>
+      </div>
+      <button class="add-btn" onclick="event.stopPropagation();addToCart(3)" style="flex-shrink:0">+</button>
+    </div>
+
+    <!-- Books Grid -->
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Bestsellers</h2>
+        <button class="see-all" onclick="showView('browse')">See All</button>
+      </div>
+      <div class="books-grid" id="homeGrid"></div>
+    </div>
+
+    <!-- New Arrivals -->
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">New Arrivals</h2>
+        <button class="see-all" onclick="showView('browse')">See All</button>
+      </div>
+      <div class="scroll-row" id="newArrivalsRow"></div>
+    </div>
+  </div>
+
+  <!-- ═══ BROWSE VIEW ═══ -->
+  <div id="view-browse" class="view">
+    <div class="section">
+      <h2 class="section-title" style="margin-bottom:16px">All Books</h2>
+      <div class="search-bar" style="margin-bottom:20px;background:var(--surface);border:1px solid var(--separator)">
+        <svg viewBox="0 0 24 24" style="fill:var(--label4);width:18px;height:18px"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input type="text" placeholder="Search books…" oninput="filterBooks(this.value)">
+      </div>
+      <div class="category-row" style="margin-bottom:20px">
+        <button class="cat-chip active" onclick="filterCat(this,'All')">All</button>
+        <button class="cat-chip" onclick="filterCat(this,'Fiction')">Fiction</button>
+        <button class="cat-chip" onclick="filterCat(this,'Non-Fiction')">Non-Fiction</button>
+        <button class="cat-chip" onclick="filterCat(this,'Science')">Science</button>
+        <button class="cat-chip" onclick="filterCat(this,'Self-Help')">Self-Help</button>
+        <button class="cat-chip" onclick="filterCat(this,'History')">History</button>
+        <button class="cat-chip" onclick="filterCat(this,'Fantasy')">Fantasy</button>
+        <button class="cat-chip" onclick="filterCat(this,'Mystery')">Mystery</button>
+      </div>
+      <div class="books-grid" id="browseGrid"></div>
+    </div>
+  </div>
+
+  <!-- ═══ CART VIEW ═══ -->
+  <div id="view-cart" class="view">
+    <div class="cart-container">
+      <h1 class="cart-header">My Cart</h1>
+      <p class="cart-count" id="cartCountLabel">0 items</p>
+      <div id="cartItems"></div>
+      <div id="cartSummary"></div>
+    </div>
+  </div>
+
+  <!-- ═══ CHECKOUT VIEW ═══ -->
+  <div id="view-checkout" class="view">
+    <div class="checkout-container">
+      <button class="back-btn" onclick="showView('cart')">← Back to Cart</button>
+      <h1 style="font-size:26px;font-weight:700;margin-bottom:20px;letter-spacing:-0.5px">Checkout</h1>
+
+      <div class="form-section">
+        <div class="form-section-title">Contact Information</div>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" type="text" placeholder="Aarav Sharma">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" placeholder="you@email.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input class="form-input" type="tel" placeholder="+91 98765 43210">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Shipping Address</div>
+        <div class="form-group">
+          <label class="form-label">Street Address</label>
+          <input class="form-input" type="text" placeholder="123, MG Road">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <input class="form-input" type="text" placeholder="Varanasi">
+          </div>
+          <div class="form-group">
+            <label class="form-label">PIN Code</label>
+            <input class="form-input" type="text" placeholder="221001">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">State</label>
+          <input class="form-input" type="text" placeholder="Uttar Pradesh">
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Payment</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <label style="display:flex;align-items:center;gap:12px;padding:14px;background:rgba(0,122,255,0.06);border:1.5px solid var(--blue);border-radius:var(--radius-sm);cursor:pointer">
+            <input type="radio" name="pay" checked style="accent-color:var(--blue)"> 💳 Credit / Debit Card
+          </label>
+          <label style="display:flex;align-items:center;gap:12px;padding:14px;background:var(--fill2);border:1px solid var(--separator);border-radius:var(--radius-sm);cursor:pointer">
+            <input type="radio" name="pay" style="accent-color:var(--blue)"> 📱 UPI
+          </label>
+          <label style="display:flex;align-items:center;gap:12px;padding:14px;background:var(--fill2);border:1px solid var(--separator);border-radius:var(--radius-sm);cursor:pointer">
+            <input type="radio" name="pay" style="accent-color:var(--blue)"> 💵 Cash on Delivery
+          </label>
+        </div>
+      </div>
+
+      <div id="checkoutSummary" style="background:var(--surface);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-card);border:0.5px solid var(--separator);margin-bottom:16px"></div>
+
+      <button class="checkout-btn" onclick="placeOrder()">Place Order →</button>
+    </div>
+  </div>
+
+  <!-- ═══ SUCCESS VIEW ═══ -->
+  <div id="view-success" class="view">
+    <div class="success-view">
+      <div class="success-icon">✅</div>
+      <h2 class="success-title">Order Placed!</h2>
+      <p class="success-sub">Your books are on their way.<br>Estimated delivery: 3–5 business days.</p>
+      <button class="btn-primary" onclick="showView('home');cart=[];renderCart();updateBadge()">Continue Shopping</button>
+    </div>
+  </div>
+
+  <!-- ═══ ADMIN VIEW ═══ -->
+  <div id="view-admin" class="view">
+    <div class="admin-container">
+      <div class="admin-header-bar">
+        <h1 class="admin-title">Admin Panel</h1>
+        <button class="btn-primary" style="padding:10px 18px;font-size:14px" onclick="openAddModal()">+ Add Book</button>
+      </div>
+
+      <div class="admin-stats">
+        <div class="stat-card">
+          <div class="stat-label">Total Books</div>
+          <div class="stat-value" id="statBooks">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">In Stock</div>
+          <div class="stat-value" id="statInStock">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Categories</div>
+          <div class="stat-value">8</div>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Cover</th>
+              <th>Title</th>
+              <th>Author</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main-content -->
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-item active" id="tab-home" onclick="showView('home')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    Home
+  </button>
+  <button class="tab-item" id="tab-browse" onclick="showView('browse')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    Browse
+  </button>
+  <button class="tab-item" id="tab-cart" onclick="showView('cart')">
+    <div class="tab-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span class="badge" id="tabBadge" style="display:none">0</span>
+    </div>
+    Cart
+  </button>
+  <button class="tab-item" id="tab-admin" onclick="showView('admin')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    Admin
+  </button>
+</div>
+
+<!-- ADD BOOK MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">Add New Book</div>
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input class="form-input" id="mTitle" type="text" placeholder="Book title">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Author</label>
+      <input class="form-input" id="mAuthor" type="text" placeholder="Author name">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Price (₹)</label>
+        <input class="form-input" id="mPrice" type="number" placeholder="499">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Stock</label>
+        <input class="form-input" id="mStock" type="number" placeholder="50">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <select class="form-input" id="mCategory">
+        <option>Fiction</option><option>Non-Fiction</option><option>Science</option>
+        <option>Self-Help</option><option>History</option><option>Fantasy</option><option>Mystery</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:20px">
+      <button class="checkout-btn" style="flex:1" onclick="saveBook()">Save Book</button>
+      <button onclick="closeModal()" style="flex:0.4;padding:16px;border-radius:var(--radius-md);background:var(--fill);border:none;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const COLORS = [
+  ['#FF6B6B','#FF8E53'],['#4ECDC4','#44A08D'],['#667EEA','#764BA2'],
+  ['#F7971E','#FFD200'],['#11998e','#38ef7d'],['#ee0979','#ff6a00'],
+  ['#4776E6','#8E54E9'],['#1A2980','#26D0CE'],['#f953c6','#b91d73'],
+  ['#0575E6','#021B79'],['#FF512F','#DD2476'],['#56CCF2','#2F80ED']
+];
+const EMOJIS = ['📚','📖','✨','🌟','🔥','🧬','🌌','⚡','🎭','🌿','🏛️','🦋','🎨','🌊'];
+const ATOMIC_HABITS_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <rect width='330' height='500' fill='#f2f0e8'/>
+  <rect x='14' y='14' width='302' height='472' rx='6' fill='none' stroke='#d7d2c3' />
+  <text x='165' y='42' text-anchor='middle' fill='#1f1f1f' font-size='12' font-family='Arial, sans-serif' letter-spacing='5'>THE INTERNATIONAL BESTSELLER</text>
+  <text x='165' y='96' text-anchor='middle' fill='#1d1d1d' font-size='22' font-family='Arial, sans-serif' font-weight='700'>Tiny Changes,</text>
+  <text x='165' y='132' text-anchor='middle' fill='#1d1d1d' font-size='22' font-family='Arial, sans-serif' font-weight='700'>Remarkable Results</text>
+  <text x='165' y='250' text-anchor='middle' fill='#9f7a2f' font-size='84' font-family='Arial, sans-serif' font-weight='700'>Atomic</text>
+  <text x='165' y='333' text-anchor='middle' fill='#9f7a2f' font-size='84' font-family='Arial, sans-serif' font-weight='700'>Habits</text>
+  <text x='165' y='392' text-anchor='middle' fill='#222' font-size='11' font-family='Georgia, serif'>An Easy &amp; Proven Way to Build Good Habits</text>
+  <text x='165' y='410' text-anchor='middle' fill='#222' font-size='11' font-family='Georgia, serif'>&amp; Break Bad Ones</text>
+  <text x='165' y='465' text-anchor='middle' fill='#111' font-size='28' font-family='Arial, sans-serif' font-weight='700'>James Clear</text>
+</svg>
+`)}`;
+const MIDNIGHT_LIBRARY_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <defs>
+    <linearGradient id='night' x1='0' y1='0' x2='0' y2='1'>
+      <stop offset='0%' stop-color='#141a3b'/>
+      <stop offset='100%' stop-color='#252344'/>
+    </linearGradient>
+  </defs>
+  <rect width='330' height='500' fill='url(#night)'/>
+  <g fill='rgba(180,210,255,0.9)'>
+    <circle cx='30' cy='40' r='1.2'/><circle cx='72' cy='84' r='1.1'/><circle cx='118' cy='56' r='1.4'/>
+    <circle cx='166' cy='72' r='1.2'/><circle cx='214' cy='45' r='1.1'/><circle cx='268' cy='88' r='1.3'/>
+    <circle cx='300' cy='54' r='1.1'/><circle cx='44' cy='130' r='1.2'/><circle cx='96' cy='118' r='1.0'/>
+    <circle cx='146' cy='144' r='1.2'/><circle cx='196' cy='126' r='1.1'/><circle cx='248' cy='140' r='1.2'/>
+    <circle cx='292' cy='122' r='1.0'/>
+  </g>
+  <text x='165' y='42' text-anchor='middle' fill='#d6c27e' font-size='10' font-family='Georgia, serif' letter-spacing='2'>THE No.1 SUNDAY TIMES BESTSELLER</text>
+  <text x='165' y='105' text-anchor='middle' fill='white' font-size='44' font-family='Georgia, serif'>The</text>
+  <text x='165' y='168' text-anchor='middle' fill='white' font-size='44' font-family='Georgia, serif'>Midnight</text>
+  <text x='165' y='230' text-anchor='middle' fill='white' font-size='44' font-family='Georgia, serif'>Library</text>
+  <rect x='102' y='248' width='126' height='164' fill='#f6f7fb' transform='skewY(28)'/>
+  <rect x='120' y='262' width='44' height='122' fill='#66b6ef' transform='skewY(28)'/>
+  <rect x='164' y='262' width='44' height='122' fill='#7fdd80' transform='skewY(28)'/>
+  <rect x='208' y='262' width='20' height='122' fill='#f8d64f' transform='skewY(28)'/>
+  <circle cx='266' cy='356' r='28' fill='none' stroke='#f19f63' stroke-width='4'/>
+  <text x='266' y='350' text-anchor='middle' fill='#f19f63' font-size='10' font-family='Arial, sans-serif'>BBC</text>
+  <text x='266' y='364' text-anchor='middle' fill='#30c7ad' font-size='14' font-family='Arial, sans-serif' font-weight='700'>TWO</text>
+  <text x='165' y='474' text-anchor='middle' fill='white' font-size='30' font-family='Georgia, serif' letter-spacing='5'>MATT HAIG</text>
+</svg>
+`)}`;
+const SAPIENS_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <rect width='330' height='500' fill='#f2f1ee'/>
+  <text x='165' y='42' text-anchor='middle' fill='#9b8458' font-size='10' font-family='Georgia, serif' letter-spacing='2'>THE MILLION COPY BESTSELLER</text>
+  <text x='165' y='82' text-anchor='middle' fill='#b73a2f' font-size='28' font-family='Georgia, serif'>Yuval Noah Harari</text>
+  <ellipse cx='165' cy='148' rx='24' ry='33' fill='none' stroke='#8b8480' stroke-width='2'/>
+  <path d='M148 132 C154 120,176 120,182 134 C186 144,180 163,168 170 C156 176,144 164,146 150 Z' fill='none' stroke='#8b8480' stroke-width='2'/>
+  <text x='165' y='236' text-anchor='middle' fill='#e94b17' font-size='82' font-family='Georgia, serif'>Sapiens</text>
+  <text x='165' y='300' text-anchor='middle' fill='#8f764c' font-size='44' font-family='Georgia, serif'>A Brief</text>
+  <text x='165' y='354' text-anchor='middle' fill='#111' font-size='44' font-family='Georgia, serif'>History of</text>
+  <text x='165' y='408' text-anchor='middle' fill='#b73a2f' font-size='50' font-family='Georgia, serif'>Humankind</text>
+  <text x='165' y='462' text-anchor='middle' fill='#e94b17' font-size='14' font-family='Georgia, serif'>BILL GATES</text>
+</svg>
+`)}`;
+const PSYCHOLOGY_OF_MONEY_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <rect width='330' height='500' fill='#f1f1ef'/>
+  <text x='165' y='28' text-anchor='middle' fill='#1f1f1f' font-size='10' font-family='Arial, sans-serif' letter-spacing='1.5'>For sale in the Indian Subcontinent only</text>
+  <text x='165' y='74' text-anchor='middle' fill='#111' font-size='34' font-family='Georgia, serif'>The</text>
+  <text x='165' y='122' text-anchor='middle' fill='#111' font-size='66' font-family='Georgia, serif'>Psychology</text>
+  <text x='165' y='160' text-anchor='middle' fill='#111' font-size='44' font-family='Georgia, serif'>of</text>
+  <text x='165' y='232' text-anchor='middle' fill='#7fb1a4' font-size='98' font-family='Georgia, serif'>Money</text>
+  <ellipse cx='165' cy='305' rx='54' ry='42' fill='#d9dedc'/>
+  <path d='M112 305 C118 278,145 264,165 264 C185 264,212 278,218 305 C210 334,186 346,165 346 C144 346,120 334,112 305 Z' fill='#1f2628'/>
+  <path d='M132 300 C140 286,156 280,165 280 C174 280,190 286,198 300 C190 314,176 320,165 320 C154 320,140 314,132 300 Z' fill='#f3f3f1'/>
+  <circle cx='258' cy='304' r='34' fill='none' stroke='#b8c5c0' stroke-width='3'/>
+  <text x='258' y='295' text-anchor='middle' fill='#2a2a2a' font-size='8' font-family='Arial, sans-serif'>THE</text>
+  <text x='258' y='308' text-anchor='middle' fill='#2a2a2a' font-size='8' font-family='Arial, sans-serif'>INTERNATIONAL</text>
+  <text x='258' y='321' text-anchor='middle' fill='#2a2a2a' font-size='8' font-family='Arial, sans-serif'>BESTSELLER</text>
+  <text x='165' y='390' text-anchor='middle' fill='#6e978b' font-size='26' font-family='Arial, sans-serif' font-weight='700' letter-spacing='2'>TIMELESS LESSONS ON WEALTH,</text>
+  <text x='165' y='426' text-anchor='middle' fill='#6e978b' font-size='26' font-family='Arial, sans-serif' font-weight='700' letter-spacing='2'>GREED, AND HAPPINESS</text>
+  <text x='165' y='472' text-anchor='middle' fill='#121212' font-size='30' font-family='Arial, sans-serif' font-weight='700' letter-spacing='4'>MORGAN HOUSEL</text>
+</svg>
+`)}`;
+const PROJECT_HAIL_MARY_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <defs>
+    <linearGradient id='spaceBg' x1='0' y1='0' x2='0' y2='1'>
+      <stop offset='0%' stop-color='#090910'/>
+      <stop offset='100%' stop-color='#000000'/>
+    </linearGradient>
+    <linearGradient id='goldArc' x1='0' y1='0' x2='1' y2='1'>
+      <stop offset='0%' stop-color='#f6db62'/>
+      <stop offset='55%' stop-color='#b8932c'/>
+      <stop offset='100%' stop-color='#6f5a17'/>
+    </linearGradient>
+  </defs>
+  <rect width='330' height='500' fill='url(#spaceBg)'/>
+  <path d='M0 0 L220 0 L82 500 L0 500 Z' fill='url(#goldArc)'/>
+  <path d='M22 0 L176 0 L48 500 L0 500 Z' fill='none' stroke='rgba(0,0,0,0.5)' stroke-width='2'/>
+  <g stroke='rgba(0,0,0,0.45)' stroke-width='2' fill='none'>
+    <path d='M14 40 L132 0'/><path d='M0 90 L154 4'/><path d='M0 146 L168 32'/><path d='M0 206 L178 64'/>
+    <path d='M0 266 L176 102'/><path d='M0 326 L168 146'/><path d='M0 388 L152 194'/><path d='M0 456 L134 248'/>
+  </g>
+  <g fill='white' opacity='0.95'>
+    <text x='30' y='52' font-size='33' font-family='Arial, sans-serif' letter-spacing='7'>ANDY</text>
+    <text x='24' y='108' font-size='49' font-family='Arial, sans-serif' letter-spacing='9'>WEIR</text>
+  </g>
+  <ellipse cx='166' cy='197' rx='11' ry='16' fill='#d7e1ea'/>
+  <rect x='160' y='191' width='12' height='30' rx='6' fill='#f8fdff'/>
+  <path d='M121 247 C144 213,190 214,210 246' fill='none' stroke='#f0f7ff' stroke-width='3'/>
+  <circle cx='248' cy='196' r='34' fill='none' stroke='#c9c9c9' stroke-width='2'/>
+  <text x='248' y='188' text-anchor='middle' fill='#d8d8d8' font-size='7' font-family='Arial, sans-serif'>THE</text>
+  <text x='248' y='201' text-anchor='middle' fill='#d8d8d8' font-size='8' font-family='Arial, sans-serif'>MARTIAN</text>
+  <text x='165' y='264' text-anchor='middle' fill='white' font-size='22' font-family='Arial, sans-serif' letter-spacing='4'>PROJECT</text>
+  <text x='165' y='338' text-anchor='middle' fill='white' font-size='60' font-family='Arial, sans-serif' letter-spacing='9'>HAIL</text>
+  <text x='165' y='420' text-anchor='middle' fill='white' font-size='60' font-family='Arial, sans-serif' letter-spacing='9'>MARY</text>
+</svg>
+`)}`;
+const ALCHEMIST_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <defs>
+    <linearGradient id='sunset' x1='0' y1='0' x2='0' y2='1'>
+      <stop offset='0%' stop-color='#f0702a'/>
+      <stop offset='45%' stop-color='#f9b12e'/>
+      <stop offset='78%' stop-color='#f7d44e'/>
+      <stop offset='100%' stop-color='#b61e2b'/>
+    </linearGradient>
+  </defs>
+  <rect width='330' height='500' fill='url(#sunset)'/>
+  <g stroke='rgba(255,230,160,0.2)' stroke-width='2'>
+    <line x1='0' y1='190' x2='330' y2='110'/>
+    <line x1='0' y1='210' x2='330' y2='120'/>
+    <line x1='0' y1='230' x2='330' y2='130'/>
+    <line x1='0' y1='250' x2='330' y2='140'/>
+  </g>
+  <text x='165' y='30' text-anchor='middle' fill='#fff5d2' font-size='10' font-family='Arial, sans-serif' letter-spacing='2'>65 MILLION COPIES SOLD</text>
+  <text x='165' y='142' text-anchor='middle' fill='#b71f2f' font-size='34' font-family='Arial, sans-serif' letter-spacing='2'>THE</text>
+  <text x='165' y='182' text-anchor='middle' fill='#b71f2f' font-size='54' font-family='Arial, sans-serif' letter-spacing='2'>ALCHEMIST</text>
+  <text x='165' y='216' text-anchor='middle' fill='white' font-size='18' font-family='Arial, sans-serif' font-weight='700'>A FABLE ABOUT FOLLOWING</text>
+  <text x='165' y='240' text-anchor='middle' fill='white' font-size='18' font-family='Arial, sans-serif' font-weight='700'>YOUR DREAM</text>
+  <circle cx='246' cy='304' r='16' fill='rgba(255,255,230,0.9)'/>
+  <polygon points='196,424 290,424 242,340' fill='#d23033'/>
+  <polygon points='78,424 162,424 118,374' fill='#d33437'/>
+  <rect x='0' y='424' width='330' height='76' fill='#af1f2b'/>
+  <text x='165' y='482' text-anchor='middle' fill='white' font-size='54' font-family='Brush Script MT, cursive'>Paulo Coelho</text>
+</svg>
+`)}`;
+const THINKING_FAST_SLOW_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <rect width='330' height='500' fill='#f2f0ee'/>
+  <text x='20' y='28' fill='#222' font-size='8' font-family='Georgia, serif'>'A lifetime's worth of wisdom'</text>
+  <text x='20' y='42' fill='#333' font-size='7' font-family='Georgia, serif'>Steven D. Levitt, co-author of Freakonomics</text>
+  <text x='18' y='90' fill='#111' font-size='36' font-family='Georgia, serif' font-weight='700'>The International</text>
+  <text x='18' y='118' fill='#111' font-size='36' font-family='Georgia, serif' font-weight='700'>Bestseller</text>
+  <path d='M136 126 C66 176,70 226,154 246 C250 268,324 278,298 332 C276 374,188 384,126 388' fill='none' stroke='#c6c3be' stroke-width='1.6'/>
+  <text x='18' y='260' fill='#111' font-size='42' font-family='Georgia, serif' font-weight='700'>Thinking,</text>
+  <text x='18' y='296' fill='#111' font-size='42' font-family='Georgia, serif' font-weight='700'>Fast and Slow</text>
+  <rect x='58' y='334' width='162' height='9' rx='4' fill='#e7b23a'/>
+  <rect x='58' y='334' width='14' height='9' rx='4' fill='#d56a5a'/>
+  <polygon points='220,334 246,338.5 220,343' fill='#cda17b'/>
+  <text x='18' y='392' fill='#111' font-size='34' font-family='Georgia, serif' font-weight='700'>Daniel Kahneman</text>
+  <text x='18' y='410' fill='#222' font-size='8' font-family='Georgia, serif'>Winner of the Nobel Prize</text>
+  <circle cx='296' cy='404' r='14' fill='#f47a2a'/>
+  <ellipse cx='296' cy='404' rx='4.8' ry='8.2' fill='#fff7ef'/>
+  <circle cx='297' cy='400' r='1.1' fill='#111'/>
+</svg>
+`)}`;
+const ORWELL_1984_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <rect width='330' height='500' fill='#db0505'/>
+  <text x='165' y='36' text-anchor='middle' fill='#111' font-size='12' font-family='Arial, sans-serif' letter-spacing='7' font-weight='700'>75TH ANNIVERSARY</text>
+  <text x='165' y='126' text-anchor='middle' fill='#ffffff' font-size='78' font-family='Brush Script MT, cursive' font-weight='700'>1984</text>
+  <path d='M28 205 L104 150 L176 120 L248 130 L302 188 L282 236 L250 254 L210 274 L162 278 L108 272 L58 255 Z' fill='#efefef'/>
+  <circle cx='165' cy='206' r='46' fill='#80838a'/>
+  <circle cx='165' cy='206' r='30' fill='#071a2c'/>
+  <circle cx='198' cy='184' r='10' fill='#e80c0c'/>
+  <circle cx='252' cy='278' r='30' fill='#ead8a6'/>
+  <text x='252' y='274' text-anchor='middle' fill='#1a1a1a' font-size='7' font-family='Arial, sans-serif' font-weight='700'>AUTHORIZED</text>
+  <text x='252' y='284' text-anchor='middle' fill='#1a1a1a' font-size='7' font-family='Arial, sans-serif' font-weight='700'>EDITION</text>
+  <text x='165' y='352' text-anchor='middle' fill='#ffffff' font-size='64' font-family='Brush Script MT, cursive'>George</text>
+  <text x='165' y='430' text-anchor='middle' fill='#ffffff' font-size='64' font-family='Brush Script MT, cursive'>Orwell</text>
+  <text x='165' y='474' text-anchor='middle' fill='#111' font-size='11' font-family='Arial, sans-serif' letter-spacing='2'>INCLUDES AN INTRODUCTION AND AN AFTERWORD</text>
+</svg>
+`)}`;
+const DUNE_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <rect width='330' height='500' fill='#080707'/>
+  <g fill='#e7ad4c'>
+    <circle cx='42' cy='16' r='3'/><circle cx='88' cy='52' r='4'/><circle cx='145' cy='36' r='3'/><circle cx='188' cy='68' r='4'/>
+    <circle cx='242' cy='30' r='3'/><circle cx='298' cy='12' r='4'/><circle cx='312' cy='54' r='2.5'/><circle cx='18' cy='84' r='2.5'/>
+    <circle cx='68' cy='98' r='2.5'/><circle cx='132' cy='104' r='3'/><circle cx='214' cy='88' r='2.5'/><circle cx='286' cy='96' r='2.5'/>
+  </g>
+  <circle cx='286' cy='66' r='34' fill='#f0b74f'/>
+  <path d='M0 176 C48 150,92 144,136 160 C176 175,216 186,260 170 C288 160,306 156,330 162 L330 500 L0 500 Z' fill='#f76b21'/>
+  <path d='M0 252 C48 224,92 222,136 238 C182 256,222 266,266 248 C292 236,310 232,330 238 L330 500 L0 500 Z' fill='#d43f2e'/>
+  <path d='M0 330 C42 306,90 298,136 314 C180 330,226 340,272 322 C296 312,312 308,330 312 L330 500 L0 500 Z' fill='#f0b74f'/>
+  <path d='M0 108 C40 92,82 90,126 102 C168 114,206 118,250 108 C278 102,302 100,330 104' fill='none' stroke='#e07c21' stroke-width='18' opacity='0.9'/>
+  <path d='M0 208 C46 190,88 188,132 202 C178 218,222 226,270 210 C294 202,314 198,330 202' fill='none' stroke='#f3a63b' stroke-width='18' opacity='0.9'/>
+  <path d='M0 286 C42 268,88 266,134 280 C178 294,226 304,272 288 C296 280,314 276,330 280' fill='none' stroke='#b83a28' stroke-width='18' opacity='0.95'/>
+  <path d='M0 366 C46 350,92 348,136 360 C182 374,228 382,272 368 C296 360,314 356,330 360' fill='none' stroke='#eab04b' stroke-width='18' opacity='0.9'/>
+  <text x='165' y='168' text-anchor='middle' fill='#ffffff' font-size='92' font-family='Arial, sans-serif' font-weight='700' letter-spacing='8'>D</text>
+  <text x='165' y='275' text-anchor='middle' fill='#ffffff' font-size='92' font-family='Arial, sans-serif' font-weight='700' letter-spacing='8'>U</text>
+  <text x='165' y='382' text-anchor='middle' fill='#ffffff' font-size='92' font-family='Arial, sans-serif' font-weight='700' letter-spacing='8'>N</text>
+  <text x='165' y='468' text-anchor='middle' fill='#101010' font-size='26' font-family='Arial, sans-serif' font-weight='700' letter-spacing='10'>E</text>
+  <text x='165' y='478' text-anchor='middle' fill='#101010' font-size='11' font-family='Arial, sans-serif' font-weight='700' letter-spacing='6'>FRANK HERBERT</text>
+</svg>
+`)}`;
+const GONE_GIRL_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <rect width='330' height='500' fill='#0a0a0a'/>
+  <text x='165' y='34' text-anchor='middle' fill='#f2f2f2' font-size='11' font-family='Arial, sans-serif' letter-spacing='4'>#1 NEW YORK TIMES BESTSELLER</text>
+  <text x='165' y='66' text-anchor='middle' fill='#c94b5e' font-size='8' font-family='Arial, sans-serif' letter-spacing='3'>AUTHOR OF SHARP OBJECTS AND DARK PLACES</text>
+  <path d='M20 88 C58 94,98 86,136 78 C182 68,224 78,268 94 C290 102,308 110,320 118' fill='none' stroke='rgba(255,255,255,0.28)' stroke-width='1.5'/>
+  <path d='M0 118 C42 132,80 130,124 120 C172 108,208 120,252 138 C286 152,308 158,330 154' fill='none' stroke='rgba(255,255,255,0.16)' stroke-width='1.2'/>
+  <path d='M0 262 C42 240,88 230,136 238 C180 244,224 262,274 286 C300 298,316 306,330 310' fill='none' stroke='rgba(255,255,255,0.3)' stroke-width='1.4'/>
+  <path d='M0 332 C48 314,96 310,144 320 C196 332,236 350,286 374 C304 382,318 390,330 394' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='1.1'/>
+  <path d='M0 396 C38 406,84 408,132 400 C182 392,228 398,280 412 C304 418,318 422,330 424' fill='none' stroke='rgba(255,255,255,0.14)' stroke-width='1'/>
+  <text x='165' y='210' text-anchor='middle' fill='#d94f63' font-size='64' font-family='Arial, sans-serif' font-weight='300' letter-spacing='14'>GILLIAN</text>
+  <text x='165' y='292' text-anchor='middle' fill='#d94f63' font-size='64' font-family='Arial, sans-serif' font-weight='300' letter-spacing='14'>FLYNN</text>
+  <text x='165' y='376' text-anchor='middle' fill='#d94f63' font-size='46' font-family='Arial, sans-serif' font-weight='300' letter-spacing='12'>GONE GIRL</text>
+  <text x='286' y='468' text-anchor='middle' fill='#f2f2f2' font-size='12' font-family='Arial, sans-serif' letter-spacing='5'>A NOVEL</text>
+</svg>
+`)}`;
+const BRIEF_HISTORY_TIME_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <defs>
+    <linearGradient id='spaceBlue' x1='0' y1='0' x2='0' y2='1'>
+      <stop offset='0%' stop-color='#0a1b3d'/>
+      <stop offset='55%' stop-color='#0f5f9a'/>
+      <stop offset='100%' stop-color='#0b1324'/>
+    </linearGradient>
+  </defs>
+  <rect width='330' height='500' fill='url(#spaceBlue)'/>
+  <g fill='rgba(255,255,255,0.9)'>
+    <circle cx='18' cy='20' r='2'/><circle cx='58' cy='38' r='1.5'/><circle cx='96' cy='14' r='2.5'/><circle cx='142' cy='34' r='1.8'/>
+    <circle cx='188' cy='22' r='2'/><circle cx='232' cy='44' r='1.6'/><circle cx='276' cy='18' r='2.2'/><circle cx='314' cy='36' r='1.4'/>
+    <circle cx='40' cy='110' r='1.8'/><circle cx='86' cy='128' r='1.4'/><circle cx='156' cy='108' r='1.8'/><circle cx='214' cy='126' r='1.4'/>
+    <circle cx='292' cy='112' r='1.8'/>
+  </g>
+  <path d='M0 118 C52 86,96 78,146 92 C194 106,238 120,288 98 C308 90,320 88,330 90' fill='none' stroke='rgba(115,214,255,0.45)' stroke-width='2'/>
+  <path d='M0 150 C52 122,102 116,150 130 C198 144,248 160,330 138' fill='none' stroke='rgba(255,255,255,0.24)' stroke-width='1.4'/>
+  <text x='165' y='44' text-anchor='middle' fill='#f2f4f8' font-size='11' font-family='Arial, sans-serif' letter-spacing='3'>#1 NEW YORK TIMES BESTSELLER</text>
+  <text x='165' y='98' text-anchor='middle' fill='#c99624' font-size='58' font-family='Arial, sans-serif' font-weight='700' letter-spacing='4'>STEPHEN</text>
+  <text x='165' y='164' text-anchor='middle' fill='#c99624' font-size='58' font-family='Arial, sans-serif' font-weight='700' letter-spacing='4'>HAWKING</text>
+  <ellipse cx='100' cy='320' rx='42' ry='52' fill='#08121f'/>
+  <ellipse cx='112' cy='274' rx='18' ry='30' fill='#b8e2ff' opacity='0.85'/>
+  <ellipse cx='116' cy='274' rx='12' ry='20' fill='#eff8ff'/>
+  <circle cx='107' cy='275' r='7' fill='#06111d'/>
+  <rect x='75' y='322' width='68' height='44' rx='18' fill='#0b182b'/>
+  <path d='M80 306 C92 290,120 286,134 302 C128 314,118 320,105 322 C92 322,82 316,80 306 Z' fill='#0f2740'/>
+  <circle cx='154' cy='286' r='50' fill='rgba(130,213,255,0.12)'/>
+  <circle cx='154' cy='286' r='28' fill='rgba(130,213,255,0.18)'/>
+  <path d='M144 286 C146 272,158 268,166 274 C172 278,174 288,170 296 C166 304,156 306,150 300 C146 296,144 292,144 286 Z' fill='#d8f3ff'/>
+  <text x='165' y='367' text-anchor='middle' fill='#ffffff' font-size='28' font-family='Arial, sans-serif' font-weight='700' letter-spacing='3'>A BRIEF</text>
+  <text x='165' y='411' text-anchor='middle' fill='#ffffff' font-size='28' font-family='Arial, sans-serif' font-weight='700' letter-spacing='3'>HISTORY</text>
+  <text x='165' y='455' text-anchor='middle' fill='#ffffff' font-size='28' font-family='Arial, sans-serif' font-weight='700' letter-spacing='3'>OF TIME</text>
+</svg>
+`)}`;
+const HOBBIT_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <defs>
+    <linearGradient id='hobbitBg' x1='0' y1='0' x2='0' y2='1'>
+      <stop offset='0%' stop-color='#21124a'/>
+      <stop offset='45%' stop-color='#5b2d82'/>
+      <stop offset='100%' stop-color='#f18b00'/>
+    </linearGradient>
+    <radialGradient id='dragonGlow' cx='52%' cy='54%' r='46%'>
+      <stop offset='0%' stop-color='#ffd34f'/>
+      <stop offset='55%' stop-color='#ff9f00'/>
+      <stop offset='100%' stop-color='#a63b00'/>
+    </radialGradient>
+  </defs>
+  <rect width='330' height='500' fill='url(#hobbitBg)'/>
+  <g fill='rgba(255,255,255,0.9)'>
+    <text x='165' y='26' text-anchor='middle' font-size='11' font-family='Arial, sans-serif' letter-spacing='2'>INTERNATIONAL CHILDREN'S BESTSELLER</text>
+  </g>
+  <text x='165' y='78' text-anchor='middle' fill='#ffdf4d' font-size='58' font-family='Georgia, serif' font-weight='700'>THE</text>
+  <text x='165' y='132' text-anchor='middle' fill='#ffdf4d' font-size='92' font-family='Georgia, serif' font-weight='700'>HOBBIT</text>
+  <path d='M34 126 C68 108,112 104,154 112 C202 122,236 146,294 154' fill='none' stroke='#ffdf4d' stroke-width='6' stroke-linecap='round'/>
+  <circle cx='76' cy='86' r='40' fill='#ffcf4a' opacity='0.35'/>
+  <circle cx='284' cy='92' r='34' fill='#ffcf4a' opacity='0.28'/>
+  <path d='M46 342 C88 286,120 270,160 274 C212 278,252 312,284 366 C268 420,224 450,168 458 C110 466,64 436,40 388 C34 372,34 356,46 342 Z' fill='url(#dragonGlow)'/>
+  <path d='M106 352 C114 332,128 318,148 312 C170 306,192 310,210 322 C222 330,230 342,236 354 C230 348,218 346,210 348 C196 350,182 360,174 372 C170 380,168 392,170 402 C154 388,138 382,124 380 C112 378,100 382,92 390 C92 372,96 362,106 352 Z' fill='#8a2f11' opacity='0.95'/>
+  <path d='M150 330 C168 320,188 318,206 324 C224 330,238 344,246 362 C240 356,232 352,222 352 C210 352,198 356,190 364 C184 370,180 380,178 390 C172 380,164 372,154 368 C144 364,134 364,126 368 C128 350,136 338,150 330 Z' fill='#ffb000' opacity='0.95'/>
+  <path d='M95 384 C118 394,142 396,164 388 C188 380,206 362,214 338' fill='none' stroke='#5d2207' stroke-width='10' stroke-linecap='round'/>
+  <path d='M208 346 C220 330,236 320,254 318 C262 318,272 320,282 324' fill='none' stroke='#5d2207' stroke-width='8' stroke-linecap='round'/>
+  <path d='M214 318 C224 302,238 292,256 288' fill='none' stroke='#5d2207' stroke-width='8' stroke-linecap='round'/>
+  <path d='M140 360 C152 342,170 330,194 326' fill='none' stroke='#ffd84f' stroke-width='4' opacity='0.8'/>
+  <path d='M128 206 C142 194,158 194,172 204 C184 214,190 228,186 242 C180 258,160 266,144 262 C128 258,118 244,120 230 C122 220,126 212,128 206 Z' fill='#f2f3f7'/>
+  <circle cx='150' cy='232' r='4' fill='#1b1228'/>
+  <path d='M124 238 C136 246,162 248,180 238' fill='none' stroke='#c5c7d0' stroke-width='3' stroke-linecap='round'/>
+  <text x='165' y='468' text-anchor='middle' fill='#f8d65c' font-size='34' font-family='Georgia, serif' font-weight='700'>J.R.R. TOLKIEN</text>
+</svg>
+`)}`;
+const INVISIBLE_CITIES_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <defs>
+    <linearGradient id='skyBlue' x1='0' y1='0' x2='0' y2='1'>
+      <stop offset='0%' stop-color='#0a5d8f'/>
+      <stop offset='55%' stop-color='#2da6c4'/>
+      <stop offset='100%' stop-color='#6ad0d6'/>
+    </linearGradient>
+  </defs>
+  <rect width='330' height='500' fill='url(#skyBlue)'/>
+  <rect x='0' y='0' width='330' height='164' fill='rgba(255,255,255,0.08)'/>
+  <g fill='rgba(255,255,255,0.78)'>
+    <path d='M0 122 C32 112,68 104,102 114 C134 122,170 134,210 124 C244 116,282 102,330 110 L330 130 C286 126,248 142,210 150 C170 158,134 146,102 136 C66 124,32 132,0 142 Z'/>
+    <path d='M0 200 C44 190,84 184,122 192 C162 202,202 214,244 204 C270 198,300 186,330 190 L330 212 C294 208,262 220,240 226 C196 238,152 224,118 216 C78 206,40 212,0 222 Z' opacity='0.85'/>
+    <path d='M0 272 C38 262,80 256,124 266 C162 274,202 288,246 278 C278 272,304 262,330 264 L330 286 C294 282,262 294,236 300 C194 310,152 296,118 288 C78 278,40 286,0 296 Z' opacity='0.72'/>
+    <path d='M0 346 C40 338,82 332,124 342 C164 352,206 366,246 356 C278 348,304 340,330 342 L330 364 C294 360,262 370,236 376 C194 386,152 372,118 364 C78 354,40 362,0 372 Z' opacity='0.62'/>
+    <path d='M0 420 C42 412,86 406,128 416 C170 426,212 438,252 430 C282 424,308 416,330 418 L330 500 L0 500 Z' opacity='0.52'/>
+  </g>
+  <g fill='#f2c74e'>
+    <rect x='0' y='210' width='42' height='70'/><rect x='36' y='188' width='44' height='96'/><rect x='78' y='228' width='34' height='58'/>
+    <rect x='110' y='156' width='48' height='130'/><rect x='156' y='214' width='40' height='76'/><rect x='194' y='172' width='62' height='118'/>
+    <rect x='252' y='196' width='40' height='94'/><rect x='290' y='228' width='40' height='62'/>
+    <rect x='14' y='320' width='56' height='118'/><rect x='68' y='300' width='44' height='138'/><rect x='108' y='336' width='52' height='102'/>
+    <rect x='158' y='286' width='60' height='152'/><rect x='214' y='326' width='42' height='112'/><rect x='252' y='304' width='60' height='134'/>
+  </g>
+  <g fill='#1f1f1f' opacity='0.88'>
+    <rect x='42' y='212' width='10' height='66'/><rect x='52' y='212' width='10' height='66'/><rect x='62' y='212' width='10' height='66'/>
+    <rect x='126' y='168' width='8' height='118'/><rect x='136' y='168' width='8' height='118'/><rect x='146' y='168' width='8' height='118'/>
+    <rect x='206' y='184' width='10' height='100'/><rect x='218' y='184' width='10' height='100'/><rect x='230' y='184' width='10' height='100'/>
+    <rect x='24' y='336' width='12' height='100'/><rect x='40' y='336' width='12' height='100'/><rect x='56' y='336' width='12' height='100'/>
+    <rect x='170' y='300' width='10' height='136'/><rect x='182' y='300' width='10' height='136'/><rect x='194' y='300' width='10' height='136'/>
+    <rect x='264' y='318' width='10' height='116'/><rect x='276' y='318' width='10' height='116'/><rect x='288' y='318' width='10' height='116'/>
+  </g>
+  <g stroke='#f8f0c3' stroke-width='2' opacity='0.9'>
+    <path d='M16 236 L74 236'/><path d='M120 192 L162 192'/><path d='M198 216 L248 216'/><path d='M18 360 L66 360'/><path d='M166 342 L226 342'/><path d='M260 350 L312 350'/>
+  </g>
+  <text x='34' y='54' text-anchor='start' fill='#fff8e1' font-size='24' font-family='Arial, sans-serif' font-weight='700'>ITALO</text>
+  <text x='34' y='88' text-anchor='start' fill='#fff8e1' font-size='28' font-family='Arial, sans-serif' font-weight='700'>CALVINO</text>
+  <text x='302' y='52' text-anchor='end' fill='#fff8e1' font-size='28' font-family='Arial, sans-serif' font-weight='700'>Invisible</text>
+  <text x='302' y='86' text-anchor='end' fill='#fff8e1' font-size='28' font-family='Arial, sans-serif' font-weight='700'>Cities</text>
+</svg>
+`)}`;
+const DEEP_WORK_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <rect width='330' height='500' fill='#f6efd8'/>
+  <text x='28' y='42' fill='#2f2f33' font-size='13' font-family='Arial, sans-serif' font-style='italic'>“Cal Newport is a clear</text>
+  <text x='28' y='63' fill='#2f2f33' font-size='13' font-family='Arial, sans-serif' font-style='italic'>voice in a sea of noise,”</text>
+  <text x='28' y='84' fill='#2f2f33' font-size='13' font-family='Arial, sans-serif' font-style='italic'>bringing science and</text>
+  <text x='28' y='105' fill='#2f2f33' font-size='13' font-family='Arial, sans-serif' font-style='italic'>passion in equal measure”</text>
+  <text x='75' y='126' fill='#c2a24c' font-size='13' font-family='Georgia, serif'>Seth Godin</text>
+  <circle cx='276' cy='68' r='38' fill='#2f2f33' stroke='#d8c46d' stroke-width='3'/>
+  <circle cx='276' cy='68' r='30' fill='none' stroke='#f3e3a0' stroke-width='2'/>
+  <text x='276' y='61' text-anchor='middle' fill='#fff7d2' font-size='10' font-family='Arial, sans-serif' font-weight='700'>OVER</text>
+  <text x='276' y='74' text-anchor='middle' fill='#fff7d2' font-size='10' font-family='Arial, sans-serif' font-weight='700'>1 MILLION</text>
+  <text x='276' y='87' text-anchor='middle' fill='#fff7d2' font-size='10' font-family='Arial, sans-serif' font-weight='700'>COPIES</text>
+  <text x='276' y='100' text-anchor='middle' fill='#fff7d2' font-size='10' font-family='Arial, sans-serif' font-weight='700'>SOLD</text>
+  <path d='M160 62 L286 84' fill='none' stroke='#2f2f33' stroke-width='8' stroke-linecap='round'/>
+  <path d='M168 60 L290 230' fill='none' stroke='#2f2f33' stroke-width='8' stroke-linecap='round'/>
+  <circle cx='164' cy='62' r='8' fill='#f6efd8' stroke='#2f2f33' stroke-width='4'/>
+  <circle cx='289' cy='231' r='7' fill='#f6efd8' stroke='#2f2f33' stroke-width='4'/>
+  <path d='M122 130 L238 130 L238 188 C238 222,214 246,180 258 L122 258 Z' fill='#404047'/>
+  <path d='M155 188 C160 146,194 126,230 130' fill='none' stroke='#2f2f33' stroke-width='10' stroke-linecap='round'/>
+  <path d='M116 258 L246 258 L218 286 L144 286 Z' fill='#2f2f33'/>
+  <path d='M138 160 L176 258' fill='none' stroke='#efd96b' stroke-width='2' stroke-dasharray='1 6' opacity='0.9'/>
+  <path d='M148 162 L186 258' fill='none' stroke='#efd96b' stroke-width='2' stroke-dasharray='1 6' opacity='0.9'/>
+  <path d='M158 164 L196 258' fill='none' stroke='#efd96b' stroke-width='2' stroke-dasharray='1 6' opacity='0.9'/>
+  <path d='M168 166 L206 258' fill='none' stroke='#efd96b' stroke-width='2' stroke-dasharray='1 6' opacity='0.9'/>
+  <path d='M178 168 L216 258' fill='none' stroke='#efd96b' stroke-width='2' stroke-dasharray='1 6' opacity='0.9'/>
+  <text x='165' y='292' text-anchor='middle' fill='#2f2f33' font-size='62' font-family='Arial, sans-serif' font-weight='700' letter-spacing='4'>DEEP</text>
+  <text x='165' y='350' text-anchor='middle' fill='#2f2f33' font-size='62' font-family='Arial, sans-serif' font-weight='700' letter-spacing='4'>WORK</text>
+  <text x='165' y='392' text-anchor='middle' fill='#2f2f33' font-size='17' font-family='Arial, sans-serif' font-weight='700'>RULES FOR FOCUSED</text>
+  <text x='165' y='415' text-anchor='middle' fill='#2f2f33' font-size='17' font-family='Arial, sans-serif' font-weight='700'>SUCCESS IN A</text>
+  <text x='165' y='438' text-anchor='middle' fill='#2f2f33' font-size='17' font-family='Arial, sans-serif' font-weight='700'>DISTRACTED WORLD</text>
+  <text x='165' y='474' text-anchor='middle' fill='#c79e22' font-size='42' font-family='Georgia, serif'>Cal Newport</text>
+</svg>
+`)}`;
+const THE_MARTIAN_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <defs>
+    <linearGradient id='martianBg' x1='0' y1='0' x2='0' y2='1'>
+      <stop offset='0%' stop-color='#f0a34b'/>
+      <stop offset='52%' stop-color='#e97d2a'/>
+      <stop offset='100%' stop-color='#9f1f21'/>
+    </linearGradient>
+    <radialGradient id='dustGlow' cx='50%' cy='40%' r='60%'>
+      <stop offset='0%' stop-color='#ffd48c' stop-opacity='0.85'/>
+      <stop offset='55%' stop-color='#f39b3e' stop-opacity='0.6'/>
+      <stop offset='100%' stop-color='#c34b1f' stop-opacity='0.15'/>
+    </radialGradient>
+  </defs>
+  <rect width='330' height='500' fill='url(#martianBg)'/>
+  <rect width='330' height='500' fill='url(#dustGlow)'/>
+  <path d='M0 0 H330 V84 C278 96,236 104,172 100 C118 96,72 86,0 96 Z' fill='rgba(255,201,118,0.12)'/>
+  <circle cx='180' cy='150' r='36' fill='rgba(255,227,170,0.12)'/>
+  <circle cx='186' cy='148' r='28' fill='rgba(255,255,255,0.08)'/>
+  <g fill='rgba(255,255,255,0.06)'>
+    <circle cx='26' cy='34' r='1.5'/><circle cx='82' cy='58' r='1.8'/><circle cx='128' cy='38' r='1.3'/><circle cx='204' cy='52' r='1.7'/><circle cx='276' cy='32' r='1.4'/>
+  </g>
+  <text x='165' y='312' text-anchor='middle' fill='#ffffff' font-size='44' font-family='Arial, sans-serif' font-weight='700' letter-spacing='6'>THE MARTIAN</text>
+  <text x='165' y='356' text-anchor='middle' fill='#ffffff' font-size='28' font-family='Arial, sans-serif' font-weight='700' letter-spacing='8'>ANDY WEIR</text>
+  <text x='165' y='468' text-anchor='middle' fill='#ffffff' font-size='12' font-family='Arial, sans-serif' font-weight='700' letter-spacing='5'>A NOVEL</text>
+  <path d='M156 186 C150 172,146 158,146 144 C146 126,154 108,164 98 C176 86,190 80,202 80 C216 80,228 88,236 100 C246 114,248 132,242 150 C236 168,224 182,208 192 C192 202,174 204,156 186 Z' fill='#f3e8c9' opacity='0.96'/>
+  <path d='M160 178 C154 164,152 150,154 138 C156 126,162 116,170 108 C178 100,188 96,198 96 C208 96,216 102,222 110 C228 118,230 128,228 140 C226 154,220 166,210 174 C200 182,182 186,160 178 Z' fill='#fff4d9'/>
+  <circle cx='189' cy='127' r='11' fill='#201d1f'/>
+  <path d='M184 120 C188 114,196 114,200 120 C202 124,202 130,199 134 C196 138,190 138,186 134 C182 130,182 124,184 120 Z' fill='#ffb03b'/>
+  <path d='M120 322 C136 300,160 286,188 286 C222 286,250 304,268 332' fill='none' stroke='rgba(255,255,255,0.08)' stroke-width='10' stroke-linecap='round'/>
+  <path d='M96 326 C116 296,140 278,166 272 C194 266,224 272,248 286' fill='none' stroke='rgba(255,255,255,0.06)' stroke-width='8' stroke-linecap='round'/>
+</svg>
+`)}`;
+const DA_VINCI_CODE_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <rect width='330' height='500' fill='#a82a2a'/>
+  <text x='165' y='46' text-anchor='middle' fill='#d9c86a' font-size='62' font-family='Arial, sans-serif' font-weight='700' letter-spacing='4'>THE</text>
+  <text x='165' y='128' text-anchor='middle' fill='#d9c86a' font-size='96' font-family='Arial, sans-serif' font-weight='700' letter-spacing='4'>DA VINCI</text>
+  <text x='165' y='224' text-anchor='middle' fill='#d9c86a' font-size='94' font-family='Arial, sans-serif' font-weight='700' letter-spacing='4'>CODE</text>
+  <path d='M0 250 L126 206 C178 188,220 186,330 198 L330 312 C246 304,196 306,146 322 C96 338,52 362,0 390 Z' fill='#7c2b22'/>
+  <path d='M0 316 L126 286 C168 276,214 276,330 290 L330 388 C250 382,202 388,148 404 C94 420,48 442,0 468 Z' fill='#ddbf4b'/>
+  <path d='M0 386 L106 350 C164 330,214 328,330 340 L330 500 L0 500 Z' fill='#b98d2e'/>
+  <path d='M0 268 L114 224 C174 200,222 198,330 208' fill='none' stroke='rgba(255,255,255,0.18)' stroke-width='2'/>
+  <path d='M0 340 L116 304 C176 286,224 286,330 298' fill='none' stroke='rgba(255,255,255,0.14)' stroke-width='2'/>
+  <path d='M0 410 L118 374 C176 358,226 358,330 370' fill='none' stroke='rgba(255,255,255,0.12)' stroke-width='2'/>
+  <path d='M34 214 C72 224,110 230,150 228 C198 226,232 214,286 206' fill='none' stroke='rgba(255,255,255,0.1)' stroke-width='12'/>
+  <text x='170' y='364' text-anchor='middle' fill='#f8f1cf' font-size='18' font-family='Arial, sans-serif' font-weight='700' letter-spacing='5'>A NOVEL</text>
+  <text x='165' y='466' text-anchor='middle' fill='#f8f1cf' font-size='32' font-family='Arial, sans-serif' font-weight='700' letter-spacing='3'>DAN BROWN</text>
+</svg>
+`)}`;
+const SHOE_DOG_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <rect width='330' height='500' fill='#120d12'/>
+  <text x='165' y='34' text-anchor='middle' fill='#f2f2f2' font-size='9' font-family='Arial, sans-serif' letter-spacing='1'>'A refreshingly honest reminder of what the path to business success</text>
+  <text x='165' y='52' text-anchor='middle' fill='#f2f2f2' font-size='9' font-family='Arial, sans-serif' letter-spacing='1'>really looks like... It's an amazing tale.'</text>
+  <text x='284' y='52' text-anchor='end' fill='#e04a47' font-size='9' font-family='Arial, sans-serif'>Bill Gates</text>
+
+  <text x='165' y='130' text-anchor='middle' fill='#b6b8c0' font-size='82' font-family='Arial, sans-serif' font-weight='700' letter-spacing='2'>SHOE</text>
+  <text x='165' y='222' text-anchor='middle' fill='#b6b8c0' font-size='82' font-family='Arial, sans-serif' font-weight='700' letter-spacing='2'>DOG</text>
+
+  <path d='M30 244 C38 210,56 190,84 184 C56 214,54 252,82 268 C108 284,148 276,196 262 C240 250,278 236,310 230 C268 252,224 270,178 288 C126 308,84 312,58 298 C36 286,26 268,30 244 Z' fill='#ff2a4d'/>
+
+  <text x='165' y='328' text-anchor='middle' fill='#b6b8c0' font-size='82' font-family='Arial, sans-serif' font-weight='700' letter-spacing='2'>PHIL</text>
+  <text x='165' y='420' text-anchor='middle' fill='#b6b8c0' font-size='82' font-family='Arial, sans-serif' font-weight='700' letter-spacing='2'>KNIGHT</text>
+
+  <text x='165' y='454' text-anchor='middle' fill='#ff4257' font-size='22' font-family='Arial, sans-serif' font-weight='700' letter-spacing='2'>A MEMOIR BY THE CREATOR OF NIKE</text>
+  <text x='165' y='480' text-anchor='middle' fill='#f2f2f2' font-size='10' font-family='Arial, sans-serif'>'The best book I read last year. Phil is ... a gifted storyteller.'</text>
+  <text x='165' y='496' text-anchor='middle' fill='#e04a47' font-size='9' font-family='Arial, sans-serif'>Warren Buffett</text>
+</svg>
+`)}`;
+const BOOK_THIEF_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <rect width='330' height='500' fill='#0b050a'/>
+
+  <text x='165' y='34' text-anchor='middle' fill='#f2f0e8' font-size='22' font-family='Brush Script MT, cursive' letter-spacing='2'>THE No.1 INTERNATIONAL BESTSELLER</text>
+
+  <text x='165' y='122' text-anchor='middle' fill='#f1ecdf' font-size='74' font-family='Arial, sans-serif' font-weight='700' letter-spacing='6'>THE</text>
+  <text x='165' y='268' text-anchor='middle' fill='#f1ecdf' font-size='154' font-family='Arial, sans-serif' font-weight='700' letter-spacing='6'>BOOK</text>
+  <text x='165' y='428' text-anchor='middle' fill='#f1ecdf' font-size='146' font-family='Arial, sans-serif' font-weight='700' letter-spacing='4'>THIEF</text>
+
+  <g fill='#8f7f4e' opacity='0.9'>
+    <circle cx='22' cy='86' r='2'/><circle cx='76' cy='108' r='1.8'/><circle cx='128' cy='92' r='1.6'/><circle cx='206' cy='116' r='1.7'/><circle cx='286' cy='96' r='1.8'/>
+    <circle cx='46' cy='188' r='1.7'/><circle cx='102' cy='212' r='1.8'/><circle cx='188' cy='196' r='1.6'/><circle cx='252' cy='222' r='1.9'/><circle cx='306' cy='204' r='1.7'/>
+    <circle cx='34' cy='308' r='1.8'/><circle cx='88' cy='332' r='1.6'/><circle cx='156' cy='304' r='1.7'/><circle cx='236' cy='336' r='1.8'/><circle cx='294' cy='312' r='1.7'/>
+  </g>
+
+  <g>
+    <path d='M118 206 C124 184,138 176,150 188 C158 196,160 216,150 232 C140 246,124 248,116 236 C112 228,112 216,118 206 Z' fill='#f2e9d8'/>
+    <path d='M112 238 C124 232,136 232,148 238 L150 266 C136 272,122 272,110 266 Z' fill='#c6d0da'/>
+    <path d='M142 210 C152 200,160 198,168 202' fill='none' stroke='#f2e9d8' stroke-width='2'/>
+
+    <path d='M186 188 C194 170,210 166,224 180 C236 194,238 220,226 240 C214 260,194 264,182 250 C174 240,176 206,186 188 Z' fill='#2a0f10'/>
+    <path d='M194 250 C208 244,220 246,232 254 L230 286 C216 292,202 292,188 286 Z' fill='#2a0f10'/>
+    <path d='M212 196 C220 182,230 176,238 178' fill='none' stroke='#f2e9d8' stroke-width='2'/>
+  </g>
+
+  <text x='154' y='486' text-anchor='middle' fill='#f1ecdf' font-size='52' font-family='Arial, sans-serif' font-weight='700' letter-spacing='2'>MARKUS ZUSAK</text>
+  <circle cx='300' cy='482' r='16' fill='#e7843f'/>
+  <ellipse cx='300' cy='482' rx='7' ry='11' fill='#f5eee2'/>
+  <circle cx='300' cy='476' r='2.2' fill='#0d0d0d'/>
+</svg>
+`)}`;
+const SHARED_COVER = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='330' height='500' viewBox='0 0 330 500'>
+  <defs>
+    <linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'>
+      <stop offset='0%' stop-color='#0f172a'/>
+      <stop offset='55%' stop-color='#0f766e'/>
+      <stop offset='100%' stop-color='#0891b2'/>
+    </linearGradient>
+  </defs>
+  <rect width='330' height='500' fill='url(#bg)'/>
+  <rect x='18' y='18' width='294' height='464' rx='10' fill='none' stroke='rgba(255,255,255,0.28)'/>
+  <text x='165' y='210' fill='white' text-anchor='middle' font-size='22' font-family='Georgia, serif'>PAGETURN CLASSIC</text>
+  <text x='165' y='250' fill='rgba(255,255,255,0.9)' text-anchor='middle' font-size='38' font-family='Georgia, serif'>BOOK</text>
+  <text x='165' y='282' fill='rgba(255,255,255,0.8)' text-anchor='middle' font-size='38' font-family='Georgia, serif'>COVER</text>
+  <text x='165' y='420' fill='rgba(255,255,255,0.86)' text-anchor='middle' font-size='16' font-family='Arial, sans-serif'>Edition 2026</text>
+</svg>
+`)}`;
+
+let books = [
+  {id:1,title:'Atomic Habits',author:'James Clear',price:499,oldPrice:699,category:'Self-Help',stock:42,emoji:'🔥',color:0,isNew:false,isSale:true,rating:4.8,cover:ATOMIC_HABITS_COVER},
+  {id:2,title:'The Midnight Library',author:'Matt Haig',price:399,oldPrice:null,category:'Fiction',stock:28,emoji:'🌌',color:1,isNew:true,isSale:false,rating:4.6,cover:MIDNIGHT_LIBRARY_COVER},
+  {id:3,title:'Sapiens',author:'Yuval Noah Harari',price:549,oldPrice:799,category:'History',stock:35,emoji:'🧬',color:2,isNew:false,isSale:true,rating:4.9,cover:SAPIENS_COVER},
+  {id:4,title:'Psychology of Money',author:'Morgan Housel',price:649,oldPrice:899,category:'Non-Fiction',stock:18,emoji:'📊',color:3,isNew:false,isSale:true,rating:4.7,cover:PSYCHOLOGY_OF_MONEY_COVER},
+  {id:5,title:'Project Hail Mary',author:'Andy Weir',price:449,oldPrice:null,category:'Science',stock:60,emoji:'🚀',color:4,isNew:true,isSale:false,rating:4.8,cover:PROJECT_HAIL_MARY_COVER},
+  {id:6,title:'The Alchemist',author:'Paulo Coelho',price:299,oldPrice:null,category:'Fiction',stock:5,emoji:'✨',color:5,isNew:false,isSale:false,rating:4.5,cover:ALCHEMIST_COVER},
+  {id:7,title:'Thinking Fast & Slow',author:'Daniel Kahneman',price:599,oldPrice:799,category:'Non-Fiction',stock:22,emoji:'🧠',color:6,isNew:false,isSale:true,rating:4.6,cover:THINKING_FAST_SLOW_COVER},
+  {id:8,title:'1984',author:'George Orwell',price:249,oldPrice:null,category:'Fiction',stock:0,emoji:'👁️',color:7,isNew:false,isSale:false,rating:4.9,cover:ORWELL_1984_COVER},
+  {id:9,title:'Dune',author:'Frank Herbert',price:499,oldPrice:null,category:'Fantasy',stock:30,emoji:'🏜️',color:8,isNew:true,isSale:false,rating:4.7,cover:DUNE_COVER},
+  {id:10,title:'Gone Girl',author:'Gillian Flynn',price:349,oldPrice:499,category:'Mystery',stock:15,emoji:'🔍',color:9,isNew:false,isSale:true,rating:4.4,cover:GONE_GIRL_COVER},
+  {id:11,title:'Brief History of Time',author:'Stephen Hawking',price:399,oldPrice:null,category:'Science',stock:25,emoji:'🌌',color:10,isNew:false,isSale:false,rating:4.8,cover:BRIEF_HISTORY_TIME_COVER},
+  {id:12,title:'The Hobbit',author:'J.R.R. Tolkien',price:449,oldPrice:599,category:'Fantasy',stock:8,emoji:'🧙',color:11,isNew:false,isSale:true,rating:4.9,cover:HOBBIT_COVER},
+  {id:13,title:'Invisible Cities',author:'Italo Calvino',price:379,oldPrice:null,category:'Fiction',stock:26,emoji:'🏙️',color:3,isNew:true,isSale:false,rating:4.5,cover:INVISIBLE_CITIES_COVER},
+  {id:14,title:'Deep Work',author:'Cal Newport',price:429,oldPrice:599,category:'Self-Help',stock:31,emoji:'🧠',color:2,isNew:true,isSale:true,rating:4.6,cover:DEEP_WORK_COVER},
+  {id:15,title:'The Martian',author:'Andy Weir',price:469,oldPrice:null,category:'Science',stock:17,emoji:'🚀',color:4,isNew:true,isSale:false,rating:4.7,cover:THE_MARTIAN_COVER},
+  {id:16,title:'The Da Vinci Code',author:'Dan Brown',price:359,oldPrice:499,category:'Mystery',stock:24,emoji:'🗝️',color:6,isNew:true,isSale:true,rating:4.4,cover:DA_VINCI_CODE_COVER},
+  {id:17,title:'Shoe Dog',author:'Phil Knight',price:389,oldPrice:null,category:'Non-Fiction',stock:20,emoji:'👟',color:5,isNew:true,isSale:false,rating:4.6,cover:SHOE_DOG_COVER},
+  {id:18,title:'The Book Thief',author:'Markus Zusak',price:409,oldPrice:559,category:'History',stock:14,emoji:'📘',color:8,isNew:true,isSale:true,rating:4.7,cover:BOOK_THIEF_COVER},
+];
+let cart = [];
+let wishlist = new Set();
+let editingId = null;
+let currentCat = 'All';
+let currentSearch = '';
+
+// ── RENDER BOOK CARD ──
+function bookCard(b) {
+  const [c1,c2] = COLORS[b.color % COLORS.length];
+  const inCart = cart.find(c=>c.id===b.id);
+  const coverMarkup = b.cover
+    ? `<img class="book-cover-img" src="${b.cover}" alt="${b.title} cover">`
+    : `<div class="book-cover-inner" style="background:linear-gradient(135deg,${c1},${c2})">
+         <span class="bi">${b.emoji}</span>
+         ${b.title}
+       </div>`;
+  return `
+    <div class="book-card" onclick="addToCart(${books.indexOf(b)})">
+      <div class="book-cover" style="background:${c1}22">
+        ${b.isSale ? '<span class="badge-sale">Sale</span>' : b.isNew ? '<span class="badge-new">New</span>' : ''}
+        ${coverMarkup}
+        <button class="wishlist-btn ${wishlist.has(b.id)?'liked':''}" onclick="event.stopPropagation();toggleWish(${b.id})">
+          ${wishlist.has(b.id)?'❤️':'🤍'}
+        </button>
+      </div>
+      <div class="book-info">
+        <div class="book-title">${b.title}</div>
+        <div class="book-author">${b.author}</div>
+        <div class="book-bottom">
+          <div>
+            ${b.oldPrice?`<span class="book-price-old">₹${b.oldPrice}</span>`:''}
+            <span class="book-price">₹${b.price}</span>
+          </div>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(${books.indexOf(b)})" ${b.stock===0?'disabled style="background:#ccc"':''}>
+            ${b.stock===0?'✕':'+'}
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function scrollCard(b) {
+  const [c1,c2] = COLORS[b.color % COLORS.length];
+  const scrollCoverMarkup = b.cover
+    ? `<img class="scroll-book-img" src="${b.cover}" alt="${b.title} cover">`
+    : `<div class="scroll-book-cover" style="background:linear-gradient(135deg,${c1},${c2})">${b.emoji}</div>`;
+  return `
+    <div class="scroll-card" onclick="addToCart(${books.indexOf(b)})">
+      ${scrollCoverMarkup}
+      <div class="book-title">${b.title}</div>
+      <div class="book-author" style="margin-bottom:8px">${b.author}</div>
+      <span class="book-price">₹${b.price}</span>
+    </div>`;
+}
+
+function filteredBooks() {
+  return books.filter(b => {
+    const matchCat = currentCat === 'All' || b.category === currentCat;
+    const matchSearch = !currentSearch || b.title.toLowerCase().includes(currentSearch.toLowerCase()) || b.author.toLowerCase().includes(currentSearch.toLowerCase());
+    return matchCat && matchSearch;
+  });
+}
+
+function renderHomeGrid() {
+  document.getElementById('homeGrid').innerHTML = filteredBooks().slice(0,8).map(bookCard).join('');
+}
+function renderBrowseGrid() {
+  document.getElementById('browseGrid').innerHTML = filteredBooks().map(bookCard).join('');
+}
+function renderNewArrivals() {
+  const newBooks = books.filter(b=>b.isNew);
+  document.getElementById('newArrivalsRow').innerHTML = newBooks.map(scrollCard).join('');
+}
+
+function filterCat(el, cat) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderHomeGrid(); renderBrowseGrid();
+}
+function filterBooks(q) {
+  currentSearch = q;
+  renderHomeGrid(); renderBrowseGrid();
+}
+function toggleWish(id) {
+  wishlist.has(id) ? wishlist.delete(id) : wishlist.add(id);
+  renderHomeGrid(); renderBrowseGrid();
+  showToast(wishlist.has(id) ? '❤️ Added to wishlist' : 'Removed from wishlist');
+}
+
+// ── CART ──
+function addToCart(idx) {
+  const b = books[idx];
+  if(b.stock === 0) { showToast('😕 Out of stock'); return; }
+  const existing = cart.find(c=>c.id===b.id);
+  if(existing) existing.qty++;
+  else cart.push({...b, qty:1});
+  updateBadge();
+  showToast(`📚 "${b.title}" added to cart`);
+}
+function updateBadge() {
+  const total = cart.reduce((a,b)=>a+b.qty,0);
+  ['cartBadge','tabBadge'].forEach(id=>{
+    const el = document.getElementById(id);
+    el.textContent = total;
+    el.style.display = total > 0 ? 'flex' : 'none';
+  });
+}
+function renderCart() {
+  const container = document.getElementById('cartItems');
+  const summaryEl = document.getElementById('cartSummary');
+  document.getElementById('cartCountLabel').textContent = cart.reduce((a,b)=>a+b.qty,0) + ' items';
+
+  if(cart.length === 0) {
+    container.innerHTML = `<div class="empty-cart"><span class="empty-icon">🛒</span><h3>Your cart is empty</h3><p>Add some books to get started!</p></div>`;
+    summaryEl.innerHTML = '';
+    return;
+  }
+
+  container.innerHTML = cart.map((item,i) => {
+    const [c1,c2] = COLORS[item.color % COLORS.length];
+    const cartCoverMarkup = item.cover
+      ? `<img class="cart-book-img" src="${item.cover}" alt="${item.title} cover">`
+      : `<div class="cart-book-cover" style="background:linear-gradient(135deg,${c1},${c2})">${item.emoji}</div>`;
+    return `
+      <div class="cart-item">
+        ${cartCoverMarkup}
+        <div class="cart-item-info">
+          <div class="cart-item-title">${item.title}</div>
+          <div class="cart-item-author">${item.author}</div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(${i},-1)">−</button>
+            <span class="qty-num">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${i},1)">+</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+          <div class="cart-item-price">₹${item.price * item.qty}</div>
+          <button class="remove-btn" onclick="removeFromCart(${i})" title="Remove">🗑️</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  const subtotal = cart.reduce((a,b)=>a+(b.price*b.qty),0);
+  const shipping = subtotal > 500 ? 0 : 49;
+  const total = subtotal + shipping;
+
+  summaryEl.innerHTML = `
+    <div class="cart-summary">
+      <div class="cart-summary-row"><span>Subtotal</span><span>₹${subtotal}</span></div>
+      <div class="cart-summary-row"><span>Shipping</span><span>${shipping===0?'<span style="color:var(--green);font-weight:600">Free</span>':'₹'+shipping}</span></div>
+      <div class="cart-summary-row"><span class="cart-total">Total</span><span class="cart-total">₹${total}</span></div>
+      <button class="checkout-btn" onclick="showView('checkout');renderCheckoutSummary()">Proceed to Checkout →</button>
+    </div>`;
+}
+function changeQty(i, d) {
+  cart[i].qty += d;
+  if(cart[i].qty <= 0) cart.splice(i,1);
+  updateBadge(); renderCart();
+}
+function removeFromCart(i) {
+  cart.splice(i,1);
+  updateBadge(); renderCart();
+  showToast('Removed from cart');
+}
+function renderCheckoutSummary() {
+  const subtotal = cart.reduce((a,b)=>a+(b.price*b.qty),0);
+  const shipping = subtotal > 500 ? 0 : 49;
+  document.getElementById('checkoutSummary').innerHTML = `
+    <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--label3);margin-bottom:12px">Order Summary</div>
+    ${cart.map(item=>`<div style="display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:0.5px solid var(--separator)"><span>${item.title} × ${item.qty}</span><span>₹${item.price*item.qty}</span></div>`).join('')}
+    <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700;margin-top:12px"><span>Total</span><span>₹${subtotal+shipping}</span></div>`;
+}
+function placeOrder() {
+  showView('success');
+}
+
+// ── VIEWS ──
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));
+  const tab = document.getElementById('tab-'+name);
+  if(tab) tab.classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  if(name==='home'||name==='browse'||name==='cart'||name==='admin') {
+    const nt = [...document.querySelectorAll('.nav-tab')].find(t=>t.textContent.toLowerCase().includes(name==='home'?'store':name));
+    if(nt) nt.classList.add('active');
+  }
+  if(name==='cart') renderCart();
+  if(name==='admin') renderAdmin();
+  if(name==='browse') renderBrowseGrid();
+  window.scrollTo(0,0);
+}
+function switchNavTab(el, name) {
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  showView(name);
+}
+
+// ── ADMIN ──
+function renderAdmin() {
+  const inStock = books.filter(b=>b.stock>0).length;
+  document.getElementById('statBooks').textContent = books.length;
+  document.getElementById('statInStock').textContent = inStock;
+
+  document.getElementById('adminTableBody').innerHTML = books.map((b,i) => {
+    const [c1,c2] = COLORS[b.color%COLORS.length];
+    const tableCoverMarkup = b.cover
+      ? `<img class="table-cover-img" src="${b.cover}" alt="${b.title} cover">`
+      : `<div class="table-cover" style="background:linear-gradient(135deg,${c1},${c2})">${b.emoji}</div>`;
+    let stockBadge = b.stock===0
+      ? `<span class="stock-badge out-stock">Out of Stock</span>`
+      : b.stock < 10
+        ? `<span class="stock-badge low-stock">Low (${b.stock})</span>`
+        : `<span class="stock-badge in-stock">In Stock (${b.stock})</span>`;
+    return `<tr>
+      <td>${tableCoverMarkup}</td>
+      <td><strong>${b.title}</strong></td>
+      <td>${b.author}</td>
+      <td>${b.category}</td>
+      <td>₹${b.price}</td>
+      <td>${stockBadge}</td>
+      <td><div class="table-actions">
+        <button class="tbl-btn tbl-edit" onclick="editBook(${i})">Edit</button>
+        <button class="tbl-btn tbl-del" onclick="deleteBook(${i})">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Add New Book';
+  ['mTitle','mAuthor','mPrice','mStock'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('addModal').classList.add('open');
+}
+function editBook(i) {
+  editingId = i;
+  const b = books[i];
+  document.getElementById('modalTitle').textContent = 'Edit Book';
+  document.getElementById('mTitle').value = b.title;
+  document.getElementById('mAuthor').value = b.author;
+  document.getElementById('mPrice').value = b.price;
+  document.getElementById('mStock').value = b.stock;
+  document.getElementById('mCategory').value = b.category;
+  document.getElementById('addModal').classList.add('open');
+}
+function deleteBook(i) {
+  books.splice(i,1);
+  renderAdmin(); renderHomeGrid(); renderBrowseGrid();
+  showToast('🗑️ Book deleted');
+}
+function saveBook() {
+  const title = document.getElementById('mTitle').value.trim();
+  const author = document.getElementById('mAuthor').value.trim();
+  const price = parseInt(document.getElementById('mPrice').value);
+  const stock = parseInt(document.getElementById('mStock').value);
+  const category = document.getElementById('mCategory').value;
+  if(!title||!author||!price) { showToast('⚠️ Please fill all fields'); return; }
+
+  if(editingId !== null) {
+    books[editingId] = {...books[editingId], title, author, price, stock, category};
+    showToast('✅ Book updated');
+  } else {
+    books.push({
+      id: Date.now(), title, author, price, oldPrice:null, category, stock,
+      emoji: EMOJIS[Math.floor(Math.random()*EMOJIS.length)],
+      color: Math.floor(Math.random()*COLORS.length),
+      isNew:true, isSale:false, rating:4.5
+    });
+    showToast('✅ Book added');
+  }
+  closeModal(); renderAdmin(); renderHomeGrid(); renderBrowseGrid();
+}
+function closeModal() {
+  document.getElementById('addModal').classList.remove('open');
+  editingId = null;
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ── CLOCK ──
+function updateClock() {
+  const now = new Date();
+  let h = now.getHours(), m = now.getMinutes();
+  document.getElementById('statusTime').textContent = `${h}:${m.toString().padStart(2,'0')}`;
+}
+
+function renderCurrentUser() {
+  const user = getCurrentUser();
+  if (!user || !user.name) return;
+  document.getElementById('userGreeting').textContent = `Hi, ${user.name.split(' ')[0]}`;
+}
+
+function renderFeaturedCover() {
+  const featured = books[3];
+  const coverEl = document.getElementById('featuredBookCover');
+  if (!featured || !coverEl) return;
+
+  if (featured.cover) {
+    coverEl.innerHTML = `<img class="featured-book-img" src="${featured.cover}" alt="${featured.title} cover">`;
+    return;
+  }
+
+  coverEl.textContent = featured.emoji || '📖';
+}
+
+function renderHeroCovers() {
+  [0, 1, 2].forEach((idx) => {
+    const heroEl = document.getElementById(`heroCover${idx}`);
+    const book = books[idx];
+    if (!heroEl || !book) return;
+
+    if (book.cover) {
+      heroEl.innerHTML = `<img class="hero-book-img" src="${book.cover}" alt="${book.title} cover">`;
+      return;
+    }
+
+    heroEl.innerHTML = `<span class="book-icon">${book.emoji || '📖'}</span>${book.title}`;
+  });
+}
+
+updateClock(); setInterval(updateClock, 10000);
+
+// ── INIT ──
+renderCurrentUser();
+renderHeroCovers();
+renderFeaturedCover();
+renderHomeGrid();
+renderNewArrivals();
+</script>
+</body>
+</html>

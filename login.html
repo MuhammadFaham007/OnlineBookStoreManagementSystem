@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - PageTurn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+  <main class="auth-wrap">
+    <section class="auth-side">
+      <div>
+        <h1>Welcome Back</h1>
+        <p>Sign in to unlock your bookstore and continue shopping your favorite titles.</p>
+      </div>
+    </section>
+
+    <section class="auth-form">
+      <div class="brand">Page<span>Turn</span></div>
+      <p class="subtitle">Login to continue</p>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" placeholder="you@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" placeholder="Your password" required>
+        </div>
+
+        <button type="submit">Login</button>
+        <p id="loginMessage" class="message"></p>
+      </form>
+
+      <p class="switch">No account? <a href="register.html">Register now</a></p>
+    </section>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    redirectIfLoggedIn();
+    document.getElementById('loginForm').addEventListener('submit', handleLogin);
+  </script>
+</body>
+</html>
