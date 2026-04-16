@@ -959,7 +959,13 @@ function addToCart(idx) {
   const b = books[idx];
   if(b.stock === 0) { showToast('😕 Out of stock'); return; }
   const existing = cart.find(c=>c.id===b.id);
-  if(existing) existing.qty++;
+  if(existing) {
+    if (existing.qty >= b.stock) {
+      showToast(`Only ${b.stock} in stock`);
+      return;
+    }
+    existing.qty++;
+  }
   else cart.push({...b, qty:1});
   updateBadge();
   showToast(`📚 "${b.title}" added to cart`);
@@ -1020,7 +1026,17 @@ function renderCart() {
     </div>`;
 }
 function changeQty(i, d) {
-  cart[i].qty += d;
+  const item = cart[i];
+  if (!item) return;
+  const book = books.find((b) => b.id === item.id);
+  const maxStock = book ? book.stock : item.stock;
+
+  if (d > 0 && item.qty >= maxStock) {
+    showToast(`Only ${maxStock} in stock`);
+    return;
+  }
+
+  item.qty += d;
   if(cart[i].qty <= 0) cart.splice(i,1);
   updateBadge(); renderCart();
 }
@@ -1037,6 +1053,23 @@ function renderCheckoutSummary() {
     ${cart.map(item=>`<div style="display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:0.5px solid var(--separator)"><span>${item.title} × ${item.qty}</span><span>₹${item.price*item.qty}</span></div>`).join('')}
     <div style="display:flex;justify-content:space-between;font-size:17px;font-weight:700;margin-top:12px"><span>Total</span><span>₹${subtotal+shipping}</span></div>`;
 }
+
+function syncCartWithBooks() {
+  const byId = new Map(books.map((b) => [b.id, b]));
+
+  cart = cart
+    .map((item) => {
+      const current = byId.get(item.id);
+      if (!current || current.stock <= 0) return null;
+      return {
+        ...item,
+        ...current,
+        qty: Math.min(item.qty, current.stock)
+      };
+    })
+    .filter(Boolean);
+}
+
 function placeOrder() {
   showView('success');
 }
@@ -1112,7 +1145,11 @@ function editBook(i) {
   document.getElementById('addModal').classList.add('open');
 }
 function deleteBook(i) {
+  const removed = books[i];
   books.splice(i,1);
+  if (removed) wishlist.delete(removed.id);
+  syncCartWithBooks();
+  updateBadge();
   renderAdmin(); renderHomeGrid(); renderBrowseGrid();
   showToast('🗑️ Book deleted');
 }
@@ -1120,9 +1157,16 @@ function saveBook() {
   const title = document.getElementById('mTitle').value.trim();
   const author = document.getElementById('mAuthor').value.trim();
   const price = parseInt(document.getElementById('mPrice').value);
-  const stock = parseInt(document.getElementById('mStock').value);
+  const stock = parseInt(document.getElementById('mStock').value, 10);
   const category = document.getElementById('mCategory').value;
-  if(!title||!author||!price) { showToast('⚠️ Please fill all fields'); return; }
+  if(!title || !author || Number.isNaN(price) || Number.isNaN(stock)) {
+    showToast('⚠️ Please fill all fields');
+    return;
+  }
+  if (price <= 0 || stock < 0) {
+    showToast('⚠️ Enter a valid price and stock');
+    return;
+  }
 
   if(editingId !== null) {
     books[editingId] = {...books[editingId], title, author, price, stock, category};
@@ -1136,6 +1180,8 @@ function saveBook() {
     });
     showToast('✅ Book added');
   }
+  syncCartWithBooks();
+  updateBadge();
   closeModal(); renderAdmin(); renderHomeGrid(); renderBrowseGrid();
 }
 function closeModal() {

@@ -44,7 +44,7 @@ function showMessage(el, text, type) {
 
 function redirectIfLoggedIn() {
   if (getCurrentUser()) {
-    window.location.href = 'bookstore.html';
+    window.location.href = 'index.html';
   }
 }
 
@@ -84,7 +84,7 @@ function handleRegister(event) {
   showMessage(msg, 'Registration successful. Redirecting...', 'success');
 
   setTimeout(() => {
-    window.location.href = 'bookstore.html';
+    window.location.href = 'index.html';
   }, 600);
 }
 
@@ -112,7 +112,7 @@ function handleLogin(event) {
   showMessage(msg, 'Login successful. Redirecting...', 'success');
 
   setTimeout(() => {
-    window.location.href = 'bookstore.html';
+    window.location.href = 'index.html';
   }, 500);
 }
 
